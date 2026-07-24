@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>SOFI GAME</title>
+ <style>
+ @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  *{
+box-sizing:border-box;
+}
+  body{
+ margin:0;
+background:#050505;
+color:white;
+font-family:'Press Start 2P',monospace;
+ }
+  /* PORTADA */
+  .pagina{
+ height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+ background: linear-gradient(#111,#000);
+ }
+   .logo{
+ font-size:55px;
+color:#ff3333;
+ text-shadow: 5px 5px #550000, 0 0 20px red;
+ }
+   .sub{
+ color:#777;
+font-size:12px;
+margin-top:20px;
+ }
+   .botones{
+ display:flex;
+align-items:center;
+gap:25px;
+margin-top:50px;
+ }
+   button{
+ background:#111;
+ color:#00ff88;
+ border:4px solid #00ff88;
+ padding:18px 30px;
+ font-family:'Press Start 2P';
+ font-size:14px;
+ cursor:pointer;
+ box-shadow: 6px 6px 0px #003322, inset -4px -4px 0px #002211;
+  }
+   button:hover{
+ background:#00ff88;
+ color:black;
+ transform:translate(3px,3px);
+ }
+   .o{
+ font-size:20px;
+ }
+     /* MAPA */
+  #mapaPagina{
+ display:none;
+ padding:25px;
+ }
+   .titulo{
+ text-align:center;
+ color:#00ff88;
+ font-size:30px;
+ }
+   .mapa{
+ display:grid;
+ grid-template-columns:repeat(3,200px);
+ gap:20px;
+ justify-content:center;
+ margin-top:40px;
+ }
+   .nivel{
+ height:110px;
+ background:#111;
+ border:4px solid white;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ font-size:11px;
+ cursor:pointer;
+ padding:10px;
+ box-shadow:5px 5px #222;
+ }
+   .nivel:hover{
+ transform:scale(1.08);
+ }
+   .explorado{
+ border-color:#00ff88;
+ }
+   .bloqueado{
+ border-color:#555;
+ color:#777;
+ }
+     /* PAGINA NIVEL */
+  #nivelPagina{
+ display:none;
+ }
+   .ficha{
+ max-width:800px;
+ margin:50px auto;
+ background:#111;
+ border:4px solid red;
+ padding:30px;
+ box-shadow:8px 8px #330000;
+ }
+   .ficha h1{
+ color:red;
+ font-size:25px;
+ }
+   p{
+ line-height:1.8;
+ font-size:13px;
+ }
+  </style>
+ </head>
+  <body>
+   <div class="pagina" id="inicio">
+  <h1 class="logo">
+   SOFI GAME
+  </h1>
+  <p class="sub">
+   BACKROOMS PROJECT
+  </p>
+   <div class="botones">
+  <button onclick="abrirMapa()">
+   EXPLORA
+  </button>
+  <span class="o">
+   O
+  </span>
+  <button onclick="morir()">
+   MUERE
+  </button>
+  </div>
+  </div>
+      <div id="mapaPagina">
+  <h1 class="titulo">
+   MAPA DE NIVELES
+  </h1>
+  <div class="mapa">
+   <div class="nivel explorado" onclick="abrirNivel('Backrooms Level 0','Puerta escondida debajo de una montaña que lleva a las tras tiendas.')">
+   LEVEL 0
+  </div>
+    <div class="nivel explorado" onclick="abrirNivel('La Caída al Callejón','Una caída desde Level 0 lleva a un cubo azul con casas amarillas y una casa roja.')">
+   CAÍDA AL CALLEJÓN
+  </div>
+    <div class="nivel explorado" onclick="abrirNivel('Holiday Inn Express 188','Hotel blanco que parece infinito hacia arriba con huecos iluminados.')">
+   HOLIDAY INN 188
+  </div>
+     <div class="nivel explorado" onclick="abrirNivel('Pasillos Susurrantes 78','Pasillo pequeño pero muy largo con paredes blancas y puertas de madera café.')">
+   PASILLOS 78
+  </div>
+     <div class="nivel explorado" onclick="abrirNivel('Túnel de Salida 999','Túneles que permiten regresar a la casa real.')">
+   SALIDA 999
+  </div>
+     <div class="nivel explorado" onclick="abrirNivel('Espejo 0|0','Cubo estilo Backrooms con muchos pilares.')">
+   ESPEJO 0|0
+  </div>
+     <div class="nivel explorado" onclick="abrirNivel('Poolrooms 1','Habitación con paredes de baño y piscina profunda.')">
+   POOLROOMS 1
+  </div>
+     <div class="nivel bloqueado" onclick="abrirNivel('Hello Kitty 974','Casa rosa adorable. Interior no explorado.')">
+   🔒 HELLO KITTY 974
+  </div>
+     <div class="nivel bloqueado" onclick="abrirNivel('Hello Kitty Garden','Jardín artificial con una puerta misteriosa.')">
+   🔒 HELLO KITTY GARDEN
+  </div>
+     <div class="nivel bloqueado" onclick="abrirNivel('Ojos 131.4','Nivel oscuro con ojos en las paredes.')">
+   ⚠️ OJOS 131.4
+  </div>
+   </div>
+ </div>
+       <div id="nivelPagina">
+  <div class="ficha">
+  <h1 id="nombreNivel"></h1>
+  <p id="descripcion"></p>
+  <button onclick="volver()">
+   VOLVER
+  </button>
+  </div>
+  </div>
+      <script>
+  function sonido(){
+ let a=new AudioContext();
+ let o=a.createOscillator();
+ o.type="square";
+ o.frequency.value=600;
+ o.connect(a.destination);
+ o.start();
+ o.stop(a.currentTime+.1);
+ }
+     let musica=false;
+   function musica8bit(){
+  if(musica)return;
+  musica=true;
+  let a=new AudioContext();
+  let notas=[110,146,130,98,164,82];
+  let i=0;
+  setInterval(()=>{
+  let o=a.createOscillator();
+ let g=a.createGain();
+  o.type="square";
+ o.frequency.value=notas[i];
+  g.gain.value=0.03;
+  o.connect(g);
+ g.connect(a.destination);
+  o.start();
+  o.stop(a.currentTime+.3);
+  i++;
+ if(i>=notas.length)i=0;
+  },350);
+  }
+       function abrirMapa(){
+ sonido();
+ musica8bit();
+  document.getElementById("inicio").style.display="none";
+ document.getElementById("mapaPagina").style.display="block";
+  }
+     function abrirNivel(nombre,texto){
+  sonido();
+  document.getElementById("mapaPagina").style.display="none";
+  document.getElementById("nivelPagina").style.display="block";
+  document.getElementById("nombreNivel").innerHTML=nombre;
+  document.getElementById("descripcion").innerHTML=texto;
+  }
+    function volver(){
+  document.getElementById("nivelPagina").style.display="none";
+  document.getElementById("mapaPagina").style.display="block";
+  }
+    function morir(){
+  sonido();
+  document.body.innerHTML=
+   `
+   <div class="pagina">
+   <h1 class="logo">
+   GAME OVER
+   </h1>
+   </div>
+   `;
+ }
+   </script>
+  </body>
+</html>
